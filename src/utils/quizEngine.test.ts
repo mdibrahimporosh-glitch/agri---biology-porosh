@@ -38,7 +38,13 @@ test('Batch 1 data integrity: 5 chapters, 25 types, 200 unique MCQs, 125+ flashc
     const fcs = getFlashcardsByType(t.id);
     assert.equal(qs.length, 8, `Expected 8 MCQs for ${t.id}`);
     assert.equal(fcs.length, 5, `Expected 5 flashcards for ${t.id}`);
-    assert.equal(t.goldenLines.length, 3, `Expected 3 golden lines for ${t.id}`);
+    const expectedGoldenLines =
+      t.chapterId === 'ch1' || t.chapterId === 'ch2' || t.chapterId === 'ch3' ? 4 : 3;
+    assert.equal(
+      t.goldenLines.length,
+      expectedGoldenLines,
+      `Expected ${expectedGoldenLines} golden lines for ${t.id}`
+    );
     assert.ok(t.comparisonTable.rows.length >= 3);
     assert.ok(t.twists.length >= 2);
     assert.ok(t.realQuestions.length >= 2);

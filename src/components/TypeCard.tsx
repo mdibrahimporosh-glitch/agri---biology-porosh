@@ -90,9 +90,9 @@ export const TypeCard: React.FC<TypeCardProps> = ({
         {/* Left (lg:col-span-7): ৩টি পরীক্ষার হলের গোল্ডেন লাইন */}
         <div className="lg:col-span-7 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] p-4 sm:p-5">
           <h3 className="text-sm font-semibold text-[var(--ink-secondary)]">
-            পরীক্ষার হলের ৩টি গোল্ডেন লাইন
+            পরীক্ষার হলের {toBnDigits(masterType.goldenLines.length)}টি গোল্ডেন লাইন
           </h3>
-          <ol className="mt-3 space-y-3 text-[0.95rem] leading-[1.82] text-[var(--ink-primary)]">
+          <ol className="mt-3 space-y-3.5 text-[0.95rem] leading-[1.82] text-[var(--ink-primary)]">
             {masterType.goldenLines.map((line, i) => (
               <li key={i} className="flex items-start gap-2.5">
                 <span className="mt-0.5 font-mono-num text-sm font-semibold text-[var(--accent-emerald)] shrink-0">

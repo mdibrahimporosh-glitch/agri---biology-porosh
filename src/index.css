@@ -1,0 +1,128 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * AgriBio Master — Ultra-Comfortable Long-Reading Theme Tokens
+ * Strictly zero pure #000000 and zero pure #FFFFFF.
+ * Dark Mode (default): Soft Charcoal (#181715)
+ * Light Mode (পেপার মোড): Warm Kindle Paper (#F5F0E6)
+ */
+:root {
+  --bg-page: #F5F0E6;
+  --bg-card: #FCF9F2;
+  --bg-elevated: #EFE8DA;
+  --border-subtle: #DFD6C5;
+  --border-strong: #C9BFA9;
+  --ink-primary: #2B2620;
+  --ink-secondary: #575046;
+  --accent-emerald: #2E7D67;
+  --accent-emerald-hover: #246653;
+  --accent-emerald-soft: rgba(46, 125, 103, 0.11);
+  --accent-emerald-border: rgba(46, 125, 103, 0.28);
+  --accent-amber: #B4691E;
+  --accent-amber-soft: rgba(180, 105, 30, 0.11);
+  --accent-amber-border: rgba(180, 105, 30, 0.28);
+  --accent-crimson: #B84A42;
+  --accent-crimson-soft: rgba(184, 74, 66, 0.10);
+  --accent-crimson-border: rgba(184, 74, 66, 0.28);
+  --on-accent: #FAF6EE;
+  --scrim: rgba(43, 38, 32, 0.56);
+  --reading-scale: 1;
+}
+
+.dark {
+  --bg-page: #181715;
+  --bg-card: #211F1C;
+  --bg-elevated: #2A2723;
+  --border-subtle: #38342E;
+  --border-strong: #4A453D;
+  --ink-primary: #E8E2D5;
+  --ink-secondary: #B4ACA0;
+  --accent-emerald: #5FA892;
+  --accent-emerald-hover: #71B8A2;
+  --accent-emerald-soft: rgba(95, 168, 146, 0.14);
+  --accent-emerald-border: rgba(95, 168, 146, 0.30);
+  --accent-amber: #D9A05B;
+  --accent-amber-soft: rgba(217, 160, 91, 0.14);
+  --accent-amber-border: rgba(217, 160, 91, 0.30);
+  --accent-crimson: #D4726A;
+  --accent-crimson-soft: rgba(212, 114, 106, 0.14);
+  --accent-crimson-border: rgba(212, 114, 106, 0.32);
+  --on-accent: #181715;
+  --scrim: rgba(18, 17, 15, 0.74);
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html.font-large {
+  font-size: 18px;
+}
+
+body {
+  background-color: var(--bg-page);
+  color: var(--ink-primary);
+  font-family: 'Noto Sans Bengali', 'Plus Jakarta Sans', 'Hind Siliguri', 'SolaimanLipi', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  line-height: 1.78;
+  letter-spacing: 0.005em;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.dark body {
+  letter-spacing: 0.012em;
+}
+
+.font-mono-num {
+  font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom calm scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 999px;
+}
+
+/* Focus ring accessibility */
+:focus-visible {
+  outline: 2px solid var(--accent-emerald);
+  outline-offset: 2px;
+}
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Hide horizontal scrollbar on chapter strip while keeping touch swipe */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.safe-bottom {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}

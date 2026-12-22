@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <rect width="512" height="512" rx="112" fill="#181715"/>
+  <rect x="28" y="28" width="456" height="456" rx="88" fill="#211F1C" stroke="#38342E" stroke-width="6"/>
+  <!-- Botanical leaf & DNA/cell emblem in calm botanical emerald and warm amber -->
+  <path d="M256 106C198 150 156 216 156 290C156 356 200 404 256 404C312 404 356 356 356 290C356 216 314 150 256 106Z" fill="#2E7D67" fill-opacity="0.22" stroke="#5FA892" stroke-width="14" stroke-linejoin="round"/>
+  <path d="M256 146V382" stroke="#5FA892" stroke-width="12" stroke-linecap="round"/>
+  <path d="M256 220C284 206 306 196 318 188" stroke="#5FA892" stroke-width="10" stroke-linecap="round"/>
+  <path d="M256 276C228 262 204 250 192 240" stroke="#5FA892" stroke-width="10" stroke-linecap="round"/>
+  <path d="M256 326C284 314 306 302 318 292" stroke="#5FA892" stroke-width="10" stroke-linecap="round"/>
+  <circle cx="256" cy="256" r="24" fill="#D9A05B"/>
+  <circle cx="256" cy="256" r="10" fill="#181715"/>
+</svg>

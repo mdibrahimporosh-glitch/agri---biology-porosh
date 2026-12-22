@@ -1,0 +1,8 @@
+{
+  "name": "Remix Remix AgriBio Master — কৃষি গুচ্ছ জীববিজ্ঞান (ব্যাচ ১)",
+  "description": "বাংলাদেশ কৃষি গুচ্ছ (AGRI GST) ভর্তি পরীক্ষার শীর্ষ ৫টি অধ্যায়ের ২৫টি মাস্টার টাইপ, ২০০টি ইউনিক MCQ, ১২৫+ ফ্ল্যাশকার্ড এবং ১০০% অফলাইন স্টাডি অ্যাপ।",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

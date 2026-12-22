@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="bn" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>AgriBio Master — কৃষি গুচ্ছ জীববিজ্ঞান (ব্যাচ ১)</title>
+    <meta
+      name="description"
+      content="বাংলাদেশ কৃষি গুচ্ছ (AGRI GST) ভর্তি পরীক্ষার শীর্ষ ৫টি অধ্যায়ের ২৫টি মাস্টার টাইপ, ২০০টি ইউনিক MCQ, ১২৫+ ফ্ল্যাশকার্ড এবং ১০০% অফলাইন স্টাডি অ্যাপ।"
+    />
+    <meta property="og:title" content="AgriBio Master — কৃষি গুচ্ছ জীববিজ্ঞান (ব্যাচ ১)" />
+    <meta
+      property="og:description"
+      content="বাংলাদেশ কৃষি গুচ্ছ (AGRI GST) ভর্তি পরীক্ষার শীর্ষ ৫টি অধ্যায়ের ২৫টি মাস্টার টাইপ, ২০০টি ইউনিক MCQ, ১২৫+ ফ্ল্যাশকার্ড এবং ১০০% অফলাইন স্টাডি অ্যাপ।"
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#181715" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="AgriBio" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      (function () {
+        try {
+          var theme = localStorage.getItem('agribio_theme_v1');
+          var root = document.documentElement;
+          if (theme === 'light') {
+            root.classList.remove('dark');
+            var m = document.querySelector('meta[name="theme-color"]');
+            if (m) m.setAttribute('content', '#F5F0E6');
+          } else {
+            root.classList.add('dark');
+          }
+          var size = localStorage.getItem('agribio_font_size_v1');
+          if (size === 'large') {
+            root.classList.add('font-large');
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -126,3 +126,17 @@ body {
 .safe-bottom {
   padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
 }
+
+/* Soft pulsing glow for active anatomical region highlights on scientific diagrams */
+@keyframes diagram-highlight-pulse {
+  0%, 100% {
+    opacity: 0.78;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.animate-diagram-glow {
+  animation: diagram-highlight-pulse 2.2s ease-in-out infinite;
+}

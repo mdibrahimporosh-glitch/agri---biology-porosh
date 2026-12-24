@@ -52,12 +52,27 @@ export interface MasterType {
 
 export type DiagramPinCode = 'A' | 'B' | 'C' | 'D';
 
+export interface DiagramHighlightRegion {
+  /** Horizontal radius in SVG viewBox (0–100 × 0–75) units */
+  rx: number;
+  /** Vertical radius in SVG viewBox (0–100 × 0–75) units */
+  ry: number;
+  /** Optional clockwise rotation in degrees to align with tilted anatomical structures */
+  rotation?: number;
+}
+
 export interface DiagramPin {
   code: DiagramPinCode;
-  /** Horizontal position in percent (0–100) relative to the 4:3 diagram image */
+  /** Horizontal anatomical target anchor in percent (0–100) relative to the 4:3 diagram image */
   x: number;
-  /** Vertical position in percent (0–100) relative to the 4:3 diagram image */
+  /** Vertical anatomical target anchor in percent (0–100) relative to the 4:3 diagram image */
   y: number;
+  /** Optional horizontal position (0–100%) for the side callout badge in clean margin space */
+  labelX?: number;
+  /** Optional vertical position (0–100%) for the side callout badge in clean margin space */
+  labelY?: number;
+  /** Optional glowing highlight ellipse around (x, y) in SVG 0–100 × 0–75 viewBox units */
+  highlight?: DiagramHighlightRegion;
   /** Short Bengali anatomical term */
   label: string;
   /** High-yield exam-focused Bengali explanation */

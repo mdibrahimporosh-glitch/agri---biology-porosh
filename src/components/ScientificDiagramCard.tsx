@@ -14,7 +14,11 @@ import {
 import {DiagramPinCode, ScientificDiagram} from '../types/study';
 import {
   createInitialSelfTestState,
+  DIAGRAM_VIEWBOX_HEIGHT,
+  DIAGRAM_VIEWBOX_WIDTH,
+  getLeaderLinePoints,
   isPinLabelVisible,
+  resolvePinBadgePositions,
   SelfTestState,
   toggleHideLabelsMode,
   toggleRevealPin,
@@ -37,6 +41,7 @@ export const ScientificDiagramCard: React.FC<ScientificDiagramCardProps> = ({dia
   const [zoomIdx, setZoomIdx] = useState<number>(0);
   const [imageError, setImageError] = useState(false);
   const modalTitleId = useId();
+  const baseUid = useId().replace(/:/g, '');
   const activeCode = hoveredCode ?? selectedCode;
 
   useEffect(() => {
@@ -107,6 +112,14 @@ export const ScientificDiagramCard: React.FC<ScientificDiagramCardProps> = ({dia
       );
     }
 
+    const glowFilterId = `pinGlow-${baseUid}-${isModal ? 'modal' : 'inline'}`;
+    const resolvedPins = resolvePinBadgePositions(diagram.pins);
+    const hasActivePin = activeCode !== null;
+    // Draw unselected leader lines first so the active glowing leader line & highlight sit cleanly on top
+    const orderedSvgPins = [...resolvedPins].sort(
+      (a, b) => Number(activeCode === a.pin.code) - Number(activeCode === b.pin.code)
+    );
+
     return (
       <div
         className={`relative mx-auto w-full overflow-auto rounded-xl border border-[var(--border-subtle)] bg-[#FAF7F0] dark:border-[#443E36] ${
@@ -125,7 +138,7 @@ export const ScientificDiagramCard: React.FC<ScientificDiagramCardProps> = ({dia
               : undefined
           }
         >
-          {/* Full-frame image */}
+          {/* Full-frame scientific illustration */}
           <img
             src={diagram.imagePath}
             alt={diagram.alt}
@@ -136,7 +149,7 @@ export const ScientificDiagramCard: React.FC<ScientificDiagramCardProps> = ({dia
             className="block h-full w-full select-none object-contain"
           />
 
-          {/* Accessible 1-tap zoom trigger layer behind callout pins (inline view only) */}
+          {/* Accessible 1-tap zoom trigger layer behind leader lines and side badges (inline view only) */}
           {!isModal && (
             <button
               type="button"
@@ -146,8 +159,110 @@ export const ScientificDiagramCard: React.FC<ScientificDiagramCardProps> = ({dia
             />
           )}
 
-          {/* Crisp non-overlapping A / B / C / D callout pins */}
-          {diagram.pins.map((pin) => {
+          {/* Textbook SVG leader lines, target anchor dots, and glowing anatomical highlight ellipse */}
+          <svg
+            viewBox={`0 0 ${DIAGRAM_VIEWBOX_WIDTH} ${DIAGRAM_VIEWBOX_HEIGHT}`}
+            preserveAspectRatio="none"
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-[15] h-full w-full"
+          >
+            <defs>
+              <filter
+                id={glowFilterId}
+                filterUnits="userSpaceOnUse"
+                x="-10"
+                y="-10"
+                width={DIAGRAM_VIEWBOX_WIDTH + 20}
+                height={DIAGRAM_VIEWBOX_HEIGHT + 20}
+              >
+                <feGaussianBlur stdDeviation="1.15" result="blur" />
+                <feMerge>
+                  <feMergeNode in="blur" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
+            </defs>
+
+            {orderedSvgPins.map((item) => {
+              const isSelected = activeCode === item.pin.code;
+              const isSelfTestActive = selfTest.hideLabels && isSelected;
+              const activeStroke = isSelfTestActive ? '#F59E0B' : '#10B981';
+              const activeFill = isSelfTestActive
+                ? 'rgba(245, 158, 11, 0.18)'
+                : 'rgba(16, 185, 129, 0.16)';
+              const points = getLeaderLinePoints(
+                item.badgeSvgX,
+                item.badgeSvgY,
+                item.targetSvgX,
+                item.targetSvgY
+              );
+
+              return (
+                <g key={item.pin.code} data-leader-pin={item.pin.code}>
+                  {/* Glowing anatomical target region highlight — shown only when active */}
+                  {isSelected && (
+                    <g className="animate-diagram-glow">
+                      <ellipse
+                        data-highlight-pin={item.pin.code}
+                        cx={item.targetSvgX}
+                        cy={item.targetSvgY}
+                        rx={item.highlight.rx}
+                        ry={item.highlight.ry}
+                        transform={
+                          item.highlight.rotation
+                            ? `rotate(${item.highlight.rotation} ${item.targetSvgX} ${item.targetSvgY})`
+                            : undefined
+                        }
+                        fill={activeFill}
+                        stroke={activeStroke}
+                        strokeWidth={0.85}
+                        filter={`url(#${glowFilterId})`}
+                      />
+                    </g>
+                  )}
+
+                  {/* Subtle warm paper halo under leader line for crisp readability over dark ink */}
+                  <polyline
+                    points={points}
+                    fill="none"
+                    stroke="#FAF7F0"
+                    strokeOpacity={isSelected ? 0.92 : hasActivePin ? 0.35 : 0.85}
+                    strokeWidth={isSelected ? 1.15 : 0.75}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+
+                  {/* Crisp textbook leader line connecting side badge to anatomical anchor */}
+                  <polyline
+                    points={points}
+                    fill="none"
+                    stroke={isSelected ? activeStroke : '#3F3A34'}
+                    strokeOpacity={isSelected ? 1 : hasActivePin ? 0.3 : 0.78}
+                    strokeWidth={isSelected ? 0.65 : 0.42}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    filter={isSelected ? `url(#${glowFilterId})` : undefined}
+                  />
+
+                  {/* Tiny anatomical anchor dot — never covers the structure */}
+                  <circle
+                    cx={item.targetSvgX}
+                    cy={item.targetSvgY}
+                    r={isSelected ? 1.35 : 0.95}
+                    fill={isSelected ? activeStroke : '#2B2620'}
+                    fillOpacity={isSelected ? 1 : hasActivePin ? 0.35 : 0.9}
+                    stroke="#FAF7F0"
+                    strokeWidth={isSelected ? 0.55 : 0.42}
+                    filter={isSelected ? `url(#${glowFilterId})` : undefined}
+                  />
+                </g>
+              );
+            })}
+          </svg>
+
+          {/* Textbook side-margin A / B / C / D callout badges — never cover anatomical structures */}
+          {resolvedPins.map((item) => {
+            const {pin, badgeX, badgeY} = item;
             const isSelected = activeCode === pin.code;
             const visible = isPinLabelVisible(selfTest, pin.code);
             const isSelfTestRevealed = selfTest.hideLabels && visible;
@@ -156,6 +271,8 @@ export const ScientificDiagramCard: React.FC<ScientificDiagramCardProps> = ({dia
               <button
                 key={pin.code}
                 type="button"
+                data-pin-code={pin.code}
+                data-active={isSelected ? 'true' : 'false'}
                 onClick={(e) => {
                   e.stopPropagation();
                   handlePinSelect(pin.code);
@@ -168,13 +285,19 @@ export const ScientificDiagramCard: React.FC<ScientificDiagramCardProps> = ({dia
                     ? `পিন ${pin.code}: ${pin.label}`
                     : `পিন ${pin.code}: লেবেল লুকানো, উত্তর যাচাই করতে ক্লিক করো`
                 }
-                style={{left: `${pin.x}%`, top: `${pin.y}%`}}
-                className={`absolute z-20 flex h-7 w-7 sm:h-8 sm:w-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-[#FAF7F0] font-mono-num text-xs sm:text-sm font-bold shadow-md transition-transform duration-150 cursor-pointer ${
+                style={{left: `${badgeX}%`, top: `${badgeY}%`}}
+                className={`absolute z-20 flex h-7 w-7 sm:h-8 sm:w-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-[#FAF7F0] font-mono-num text-xs sm:text-sm font-bold shadow-md transition-all duration-150 cursor-pointer ${
                   isSelected
-                    ? 'scale-120 bg-[#2E7D67] text-[#FAF7F0] ring-4 ring-[#2E7D67]/35'
+                    ? selfTest.hideLabels
+                      ? 'scale-115 bg-[#F59E0B] text-[#181715] ring-4 ring-[#F59E0B]/35'
+                      : 'scale-115 bg-[#10B981] text-[#FAF7F0] ring-4 ring-[#10B981]/35'
                     : isSelfTestRevealed
-                      ? 'bg-[#B4691E] text-[#FAF7F0] hover:scale-110'
-                      : 'bg-[#2B2620]/92 text-[#FAF7F0] hover:scale-110 hover:bg-[#2E7D67]'
+                      ? `bg-[#B4691E] text-[#FAF7F0] hover:scale-110 ${
+                          hasActivePin ? 'opacity-55 hover:opacity-100' : ''
+                        }`
+                      : `bg-[#2B2620]/92 text-[#FAF7F0] hover:scale-110 hover:bg-[#10B981] ${
+                          hasActivePin ? 'opacity-55 hover:opacity-100' : ''
+                        }`
                 }`}
               >
                 {pin.code}
@@ -231,7 +354,9 @@ export const ScientificDiagramCard: React.FC<ScientificDiagramCardProps> = ({dia
               aria-pressed={isSelected}
               className={`min-h-[60px] w-full rounded-xl border p-3 text-left transition-colors duration-150 cursor-pointer ${
                 isSelected
-                  ? 'border-[var(--accent-emerald)] bg-[var(--accent-emerald-soft)]'
+                  ? selfTest.hideLabels
+                    ? 'border-[var(--accent-amber)] bg-[var(--accent-amber-soft)]'
+                    : 'border-[var(--accent-emerald)] bg-[var(--accent-emerald-soft)]'
                   : 'border-[var(--border-subtle)] bg-[var(--bg-card)] hover:border-[var(--border-strong)]'
               }`}
             >
@@ -239,7 +364,9 @@ export const ScientificDiagramCard: React.FC<ScientificDiagramCardProps> = ({dia
                 <span
                   className={`mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full font-mono-num text-xs font-bold transition-colors ${
                     isSelected
-                      ? 'bg-[var(--accent-emerald)] text-[var(--on-accent)]'
+                      ? selfTest.hideLabels
+                        ? 'bg-[var(--accent-amber)] text-[var(--on-accent)]'
+                        : 'bg-[var(--accent-emerald)] text-[var(--on-accent)]'
                       : selfTest.hideLabels && visible
                         ? 'bg-[var(--accent-amber)] text-[var(--on-accent)]'
                         : 'bg-[var(--bg-elevated)] text-[var(--ink-primary)] border border-[var(--border-strong)]'

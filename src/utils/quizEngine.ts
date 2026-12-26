@@ -1,7 +1,10 @@
 import {
   BackupPayload,
   ChapterId,
+  ChapterMasteryStats,
+  ChapterMeta,
   Flashcard,
+  MasterType,
   MCQ,
   MistakeEntry,
   UserProgress,
@@ -546,6 +549,61 @@ export function getTypeMasteryStats(
   };
 }
 
+/**
+ * Computes per-chapter dual mastery stats (completed types + mastered questions + percent)
+ * along with batch-wide totals.
+ */
+export function computeChapterMastery(
+  chapters: readonly ChapterMeta[],
+  typesByChapter: Record<ChapterId, MasterType[]>,
+  allQuestions: readonly MCQ[],
+  masteredIds: Set<string>
+): {
+  byChapter: Record<ChapterId, ChapterMasteryStats>;
+  totalCompletedTypes: number;
+  totalTypesCount: number;
+} {
+  const questionsByType = new Map<string, MCQ[]>();
+  for (const q of allQuestions) {
+    const list = questionsByType.get(q.typeId);
+    if (list) list.push(q);
+    else questionsByType.set(q.typeId, [q]);
+  }
+
+  const byChapter = {} as Record<ChapterId, ChapterMasteryStats>;
+  let totalCompletedTypes = 0;
+  let totalTypesCount = 0;
+
+  for (const ch of chapters) {
+    const chTypes = typesByChapter[ch.id] ?? [];
+    const chQs = allQuestions.filter((q) => q.chapterId === ch.id);
+    const mastered = chQs.filter((q) => masteredIds.has(q.id)).length;
+    const total = chQs.length;
+    const percent = total > 0 ? Math.round((mastered / total) * 100) : 0;
+
+    let completedTypes = 0;
+    for (const mt of chTypes) {
+      const tQs = questionsByType.get(mt.id) ?? [];
+      if (tQs.length > 0 && tQs.every((q) => masteredIds.has(q.id))) {
+        completedTypes += 1;
+      }
+    }
+
+    byChapter[ch.id] = {
+      mastered,
+      total,
+      completedTypes,
+      totalTypes: chTypes.length,
+      percent,
+    };
+
+    totalCompletedTypes += completedTypes;
+    totalTypesCount += chTypes.length;
+  }
+
+  return {byChapter, totalCompletedTypes, totalTypesCount};
+}
+
 export function createBackupJson(
   progress: UserProgress,
   preferences: {theme: 'dark' | 'light'; fontSize: 'normal' | 'large'}
@@ -599,6 +657,8 @@ export function parseAndValidateBackup(
         p.lastChapterId === 'ch5'
           ? p.lastChapterId
           : 'ch1',
+      lastTypeId:
+        typeof p.lastTypeId === 'string' && p.lastTypeId.length > 0 ? p.lastTypeId : undefined,
       updatedAt: Date.now(),
     };
 

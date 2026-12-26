@@ -132,6 +132,14 @@ export interface MockTestRecord {
   weakestTypeIds: string[];
 }
 
+export interface ChapterMasteryStats {
+  mastered: number;
+  total: number;
+  completedTypes: number;
+  totalTypes: number;
+  percent: number;
+}
+
 export interface UserProgress {
   version: number;
   masteredQuestionIds: string[];
@@ -139,6 +147,7 @@ export interface UserProgress {
   mistakes: Record<string, MistakeEntry>;
   mockHistory: MockTestRecord[];
   lastChapterId: ChapterId;
+  lastTypeId?: string;
   updatedAt: number;
 }
 

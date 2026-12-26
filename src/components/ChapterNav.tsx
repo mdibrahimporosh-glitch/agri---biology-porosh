@@ -1,6 +1,6 @@
 import React from 'react';
 import {BookOpen, FileText, Layers, Save, ShieldAlert, Timer} from 'lucide-react';
-import {ChapterId, ChapterMeta} from '../types/study';
+import {ChapterId, ChapterMasteryStats, ChapterMeta} from '../types/study';
 import {toBnDigits} from '../utils/quizEngine';
 
 export type ActiveTab = 'study' | 'mistakes' | 'golden';
@@ -9,7 +9,9 @@ interface ChapterNavProps {
   chapters: ChapterMeta[];
   activeTab: ActiveTab;
   activeChapterId: ChapterId;
-  chapterMastery: Record<ChapterId, {mastered: number; total: number}>;
+  chapterMastery: Record<ChapterId, ChapterMasteryStats>;
+  totalCompletedTypes: number;
+  totalTypesCount: number;
   totalMastered: number;
   totalQuestions: number;
   mistakeCount: number;
@@ -25,6 +27,8 @@ export const ChapterNav: React.FC<ChapterNavProps> = ({
   activeTab,
   activeChapterId,
   chapterMastery,
+  totalCompletedTypes,
+  totalTypesCount,
   totalMastered,
   totalQuestions,
   mistakeCount,
@@ -53,10 +57,11 @@ export const ChapterNav: React.FC<ChapterNavProps> = ({
           </p>
         </div>
 
-        <div className="w-full lg:max-w-sm shrink-0">
-          <div className="flex items-baseline justify-between gap-2 text-sm font-medium text-[var(--ink-secondary)] tabular-nums">
+        <div className="w-full lg:max-w-md shrink-0">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 text-sm font-medium text-[var(--ink-secondary)] tabular-nums">
             <span>সামগ্রিক মাস্টারি</span>
-            <span className="font-semibold text-[var(--ink-primary)]">
+            <span className="text-xs sm:text-sm font-semibold text-[var(--ink-primary)]">
+              টাইপ: {toBnDigits(totalCompletedTypes)}/{toBnDigits(totalTypesCount)} · প্রশ্ন:{' '}
               {toBnDigits(totalMastered)}/{toBnDigits(totalQuestions)} ({toBnDigits(overallPercent)}%)
             </span>
           </div>
@@ -69,7 +74,7 @@ export const ChapterNav: React.FC<ChapterNavProps> = ({
             aria-label="ব্যাচ ১ সামগ্রিক মাস্টারি অগ্রগতি"
           >
             <div
-              className="h-full rounded-full bg-[var(--accent-emerald)] transition-all duration-200"
+              className="h-full rounded-full bg-[var(--accent-emerald)] transition-all duration-300"
               style={{width: `${overallPercent}%`}}
             />
           </div>
@@ -172,15 +177,22 @@ export const ChapterNav: React.FC<ChapterNavProps> = ({
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
             {chapters.map((ch) => {
               const isSelected = ch.id === activeChapterId;
-              const stats = chapterMastery[ch.id] ?? {mastered: 0, total: 40};
-              const done = stats.total > 0 && stats.mastered === stats.total;
+              const stats = chapterMastery[ch.id] ?? {
+                mastered: 0,
+                total: 40,
+                completedTypes: 0,
+                totalTypes: 5,
+                percent: 0,
+              };
+              const done = stats.total > 0 && stats.mastered >= stats.total;
+              const inProgress = !done && stats.percent > 0;
               return (
                 <button
                   key={ch.id}
                   type="button"
                   onClick={() => onSelectChapter(ch.id)}
                   aria-current={isSelected ? 'page' : undefined}
-                  className={`min-h-[56px] w-full rounded-xl border px-3.5 py-2.5 text-left transition-colors cursor-pointer ${
+                  className={`relative overflow-hidden min-h-[64px] w-full rounded-xl border px-3.5 pt-2.5 pb-3 text-left transition-colors cursor-pointer ${
                     isSelected
                       ? 'border-[var(--accent-emerald)] bg-[var(--accent-emerald)] text-[var(--on-accent)]'
                       : 'border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--ink-primary)] hover:border-[var(--border-strong)]'
@@ -190,18 +202,42 @@ export const ChapterNav: React.FC<ChapterNavProps> = ({
                     <span className="truncate">
                       {toBnDigits(ch.order)}. {ch.shortTitle}
                     </span>
-                    {done && (
-                      <span aria-label="সম্পন্ন" className="shrink-0">
+                    {done ? (
+                      <span aria-label="সম্পন্ন" className="shrink-0 font-bold">
                         ✓
                       </span>
-                    )}
+                    ) : inProgress ? (
+                      <span
+                        className={`shrink-0 text-xs font-semibold tabular-nums ${
+                          isSelected ? 'text-[var(--on-accent)]/95' : 'text-[var(--accent-emerald)]'
+                        }`}
+                      >
+                        {toBnDigits(stats.percent)}%
+                      </span>
+                    ) : null}
                   </div>
                   <div
-                    className={`mt-0.5 text-xs tabular-nums ${
-                      isSelected ? 'opacity-90' : 'text-[var(--ink-secondary)]'
+                    className={`mt-1 text-[11px] sm:text-xs leading-snug tabular-nums ${
+                      isSelected ? 'text-[var(--on-accent)]/90' : 'text-[var(--ink-secondary)]'
                     }`}
                   >
-                    {ch.targetDay} · {toBnDigits(stats.mastered)}/{toBnDigits(stats.total)}
+                    {toBnDigits(stats.completedTypes)}/{toBnDigits(stats.totalTypes)} টাইপ ·{' '}
+                    {toBnDigits(stats.mastered)}/{toBnDigits(stats.total)} প্রশ্ন (
+                    {toBnDigits(stats.percent)}%)
+                  </div>
+                  {/* Slim 3px Chapter Progress Strip */}
+                  <div
+                    aria-hidden="true"
+                    className={`absolute inset-x-0 bottom-0 h-[3px] ${
+                      isSelected ? 'bg-[var(--on-accent)]/25' : 'bg-[var(--bg-elevated)]'
+                    }`}
+                  >
+                    <div
+                      className={`h-full transition-all duration-300 ${
+                        isSelected ? 'bg-[var(--on-accent)]' : 'bg-[var(--accent-emerald)]'
+                      }`}
+                      style={{width: `${stats.percent}%`}}
+                    />
                   </div>
                 </button>
               );

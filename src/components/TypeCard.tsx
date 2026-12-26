@@ -19,6 +19,7 @@ interface TypeCardProps {
   masteredCount: number;
   totalQuestions: number;
   flashcardCount: number;
+  isResumed?: boolean;
   onStartQuiz: (typeId: string) => void;
   onStartFlashcards: (typeId: string) => void;
 }
@@ -35,20 +36,34 @@ export const TypeCard: React.FC<TypeCardProps> = ({
   masteredCount,
   totalQuestions,
   flashcardCount,
+  isResumed = false,
   onStartQuiz,
   onStartFlashcards,
 }) => {
   const [expanded, setExpanded] = useState(false);
+  const percent = totalQuestions > 0 ? Math.round((masteredCount / totalQuestions) * 100) : 0;
   const isComplete = totalQuestions > 0 && masteredCount >= totalQuestions;
+  const isPartial = !isComplete && masteredCount > 0;
   const diagram = getDiagramForType(masterType.id);
 
   return (
     <article
-      className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-4 sm:p-6 transition-colors"
+      id={`type-card-${masterType.id}`}
+      data-type-id={masterType.id}
+      data-resumed={isResumed ? 'true' : undefined}
+      className={`scroll-mt-20 rounded-2xl border bg-[var(--bg-card)] p-4 sm:p-6 transition-all duration-300 ${
+        isResumed
+          ? `border-[var(--accent-emerald)] ring-2 ring-[var(--accent-emerald)] ring-offset-2 ring-offset-[var(--bg-page)] ${
+              isComplete ? 'shadow-[inset_0_3px_0_0_var(--accent-emerald)]' : ''
+            }`
+          : isComplete
+            ? 'border-[var(--accent-emerald-border)] ring-1 ring-[var(--accent-emerald-border)] shadow-[inset_0_3px_0_0_var(--accent-emerald)]'
+            : 'border-[var(--border-subtle)]'
+      }`}
       aria-labelledby={`type-title-${masterType.id}`}
     >
-      {/* Clean Unboxed Metadata Header (Zero-Pill Discipline) */}
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-sm text-[var(--ink-secondary)]">
+      {/* Metadata Header + Mastery Status Badge */}
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 text-sm text-[var(--ink-secondary)]">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
           <span className="font-semibold text-[var(--accent-emerald)]">
             টাইপ #{toBnDigits(masterType.order)}
@@ -63,24 +78,43 @@ export const TypeCard: React.FC<TypeCardProps> = ({
           <span>{STRATEGY_LABELS[masterType.strategy]}</span>
         </div>
 
-        <div
-          className={`inline-flex items-center gap-1.5 font-semibold tabular-nums ${
-            isComplete ? 'text-[var(--accent-emerald)]' : 'text-[var(--ink-secondary)]'
-          }`}
-        >
-          {isComplete && <CheckCircle2 className="h-4 w-4 shrink-0" />}
-          <span>
-            {isComplete
-              ? '১০০% কমপ্লিট ✓'
-              : `${toBnDigits(masteredCount)}/${toBnDigits(totalQuestions)} ইউনিক`}
+        {isComplete ? (
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--accent-emerald-border)] bg-[var(--accent-emerald-soft)] px-2.5 py-0.5 text-xs sm:text-sm font-semibold text-[var(--accent-emerald)] tabular-nums whitespace-nowrap">
+            <CheckCircle2 className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
+            <span>
+              ১০০% কমপ্লিট ({toBnDigits(masteredCount)}/{toBnDigits(totalQuestions)})
+            </span>
           </span>
-        </div>
+        ) : isPartial ? (
+          <span className="inline-flex items-center rounded-full border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-2.5 py-0.5 text-xs sm:text-sm font-semibold text-[var(--ink-primary)] tabular-nums whitespace-nowrap">
+            {toBnDigits(percent)}% ({toBnDigits(masteredCount)}/{toBnDigits(totalQuestions)})
+          </span>
+        ) : (
+          <span className="inline-flex items-center text-xs sm:text-sm font-medium text-[var(--ink-secondary)] tabular-nums whitespace-nowrap">
+            ০% (০/{toBnDigits(totalQuestions)})
+          </span>
+        )}
+      </div>
+
+      {/* Slim 4px Type Mastery Progress Bar */}
+      <div
+        className="mt-2.5 h-1 w-full overflow-hidden rounded-full bg-[var(--bg-elevated)]"
+        role="progressbar"
+        aria-valuenow={percent}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-label={`টাইপ #${toBnDigits(masterType.order)} সম্পন্ন: ${toBnDigits(percent)}%`}
+      >
+        <div
+          className="h-full rounded-full bg-[var(--accent-emerald)] transition-all duration-300"
+          style={{width: `${percent}%`}}
+        />
       </div>
 
       {/* Primary Type Title */}
       <h2
         id={`type-title-${masterType.id}`}
-        className="mt-2 text-lg sm:text-xl font-bold leading-snug text-[var(--ink-primary)]"
+        className="mt-3 text-lg sm:text-xl font-bold leading-snug text-[var(--ink-primary)]"
       >
         {masterType.title}
       </h2>

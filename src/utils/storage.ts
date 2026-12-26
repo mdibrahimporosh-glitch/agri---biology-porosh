@@ -25,6 +25,10 @@ export function loadProgress(): UserProgress {
       mistakes: parsed.mistakes && typeof parsed.mistakes === 'object' ? parsed.mistakes : {},
       mockHistory: Array.isArray(parsed.mockHistory) ? parsed.mockHistory : [],
       lastChapterId: parsed.lastChapterId ?? 'ch1',
+      lastTypeId:
+        typeof parsed.lastTypeId === 'string' && parsed.lastTypeId.length > 0
+          ? parsed.lastTypeId
+          : undefined,
       updatedAt: typeof parsed.updatedAt === 'number' ? parsed.updatedAt : Date.now(),
     };
   } catch {

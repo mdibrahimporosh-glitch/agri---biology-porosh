@@ -8,9 +8,11 @@ import {
   getAgriUniqueFlashcards,
   getFlashcardsByType,
   getQuestionsByType,
+  TYPES_BY_CHAPTER,
 } from '../data/index';
 import {
   advanceQuizStep,
+  computeChapterMastery,
   createBackupJson,
   createInitialProgress,
   evaluateMockTest,
@@ -176,18 +178,71 @@ test('Mini-Mock Test generates 20 balanced questions across 5 chapters and compu
   assert.ok(evalResult.weakestTypes.length > 0);
 });
 
-test('JSON Backup export and schema-validated import/restore', () => {
+test('JSON Backup export and schema-validated import/restore preserves optional lastTypeId', () => {
   const progress = createInitialProgress();
   progress.masteredQuestionIds.push('ch1_t1_q1', 'ch2_t3_q1');
+  progress.lastChapterId = 'ch2';
+  progress.lastTypeId = 'ch2_t3';
   const json = createBackupJson(progress, {theme: 'light', fontSize: 'large'});
   const parsed = parseAndValidateBackup(json);
 
   assert.equal(parsed.ok, true);
   if (parsed.ok) {
     assert.deepEqual(parsed.payload.progress.masteredQuestionIds, ['ch1_t1_q1', 'ch2_t3_q1']);
+    assert.equal(parsed.payload.progress.lastTypeId, 'ch2_t3');
     assert.equal(parsed.payload.preferences?.theme, 'light');
+  }
+
+  // Legacy backup without lastTypeId migrates cleanly with lastTypeId === undefined
+  const legacyPayload = JSON.parse(json);
+  delete legacyPayload.progress.lastTypeId;
+  const parsedLegacy = parseAndValidateBackup(JSON.stringify(legacyPayload));
+  assert.equal(parsedLegacy.ok, true);
+  if (parsedLegacy.ok) {
+    assert.equal(parsedLegacy.payload.progress.lastTypeId, undefined);
   }
 
   const invalid = parseAndValidateBackup('{"app":"OtherApp"}');
   assert.equal(invalid.ok, false);
+});
+
+test('Dual chapter mastery computes completed types, mastered questions, and percentages accurately', () => {
+  const ch1t1Ids = getQuestionsByType('ch1_t1').map((q) => q.id);
+  const ch1t2Partial = getQuestionsByType('ch1_t2')
+    .slice(0, 3)
+    .map((q) => q.id);
+  const ch3t1Ids = getQuestionsByType('ch3_t1').map((q) => q.id);
+  const masteredSet = new Set([...ch1t1Ids, ...ch1t2Partial, ...ch3t1Ids]);
+
+  const result = computeChapterMastery(
+    BATCH1_CHAPTERS,
+    TYPES_BY_CHAPTER,
+    ALL_QUESTIONS,
+    masteredSet
+  );
+
+  assert.equal(result.totalTypesCount, 25);
+  assert.equal(result.totalCompletedTypes, 2);
+
+  assert.deepEqual(result.byChapter.ch1, {
+    mastered: 11,
+    total: 40,
+    completedTypes: 1,
+    totalTypes: 5,
+    percent: 28,
+  });
+  assert.deepEqual(result.byChapter.ch3, {
+    mastered: 8,
+    total: 40,
+    completedTypes: 1,
+    totalTypes: 5,
+    percent: 20,
+  });
+  assert.deepEqual(result.byChapter.ch2, {
+    mastered: 0,
+    total: 40,
+    completedTypes: 0,
+    totalTypes: 5,
+    percent: 0,
+  });
 });

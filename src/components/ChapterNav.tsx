@@ -51,7 +51,7 @@ export const ChapterNav: React.FC<ChapterNavProps> = ({
       <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between lg:gap-8">
         <div className="min-w-0">
           <h1 className="text-xl sm:text-2xl font-bold text-[var(--ink-primary)] [text-wrap:balance]">
-            কৃষি গুচ্ছ জীববিজ্ঞান · ব্যাচ ১ ও ২
+            কৃষি গুচ্ছ জীববিজ্ঞান · ব্যাচ ১–৩
           </h1>
           <p className="mt-1 text-sm text-[var(--ink-secondary)]">
             শীর্ষ {toBnDigits(chapters.length)}টি অধ্যায় · {toBnDigits(totalTypesCount)}টি মাস্টার টাইপ ·{' '}
@@ -173,10 +173,10 @@ export const ChapterNav: React.FC<ChapterNavProps> = ({
         </div>
       </div>
 
-      {/* Responsive Multi-Row Chapter Selector Grid (wraps cleanly for 7+ chapters on desktop) */}
+      {/* Responsive Multi-Row Chapter Selector Grid (symmetric 3x3 on tablet/desktop for 9 chapters) */}
       {activeTab === 'study' && (
         <nav aria-label="অধ্যায় তালিকা">
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-3">
             {chapters.map((ch) => {
               const isSelected = ch.id === activeChapterId;
               const stats = chapterMastery[ch.id] ?? {

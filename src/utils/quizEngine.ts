@@ -661,7 +661,9 @@ export function parseAndValidateBackup(
         p.lastChapterId === 'ch4' ||
         p.lastChapterId === 'ch5' ||
         p.lastChapterId === 'ch6' ||
-        p.lastChapterId === 'ch7'
+        p.lastChapterId === 'ch7' ||
+        p.lastChapterId === 'ch8' ||
+        p.lastChapterId === 'ch9'
           ? p.lastChapterId
           : 'ch1',
       lastTypeId:

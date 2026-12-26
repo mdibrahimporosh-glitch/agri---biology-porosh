@@ -7,6 +7,8 @@ import {TYPES_CH4} from './types_ch4';
 import {TYPES_CH5} from './types_ch5';
 import {TYPES_CH6} from './types_ch6';
 import {TYPES_CH7} from './types_ch7';
+import {TYPES_CH8} from './types_ch8';
+import {TYPES_CH9} from './types_ch9';
 import {QUESTIONS_CH1} from './questions_ch1';
 import {QUESTIONS_CH2} from './questions_ch2';
 import {QUESTIONS_CH3} from './questions_ch3';
@@ -14,6 +16,8 @@ import {QUESTIONS_CH4} from './questions_ch4';
 import {QUESTIONS_CH5} from './questions_ch5';
 import {QUESTIONS_CH6} from './questions_ch6';
 import {QUESTIONS_CH7} from './questions_ch7';
+import {QUESTIONS_CH8} from './questions_ch8';
+import {QUESTIONS_CH9} from './questions_ch9';
 import {BATCH1_FLASHCARDS} from './flashcards';
 import {DIAGRAMS_BY_TYPE_ID, getDiagramForType, SCIENTIFIC_DIAGRAMS} from './diagrams';
 
@@ -27,6 +31,8 @@ export const ALL_TYPES: MasterType[] = [
   ...TYPES_CH5,
   ...TYPES_CH6,
   ...TYPES_CH7,
+  ...TYPES_CH8,
+  ...TYPES_CH9,
 ];
 
 export const ALL_QUESTIONS: MCQ[] = [
@@ -37,6 +43,8 @@ export const ALL_QUESTIONS: MCQ[] = [
   ...QUESTIONS_CH5,
   ...QUESTIONS_CH6,
   ...QUESTIONS_CH7,
+  ...QUESTIONS_CH8,
+  ...QUESTIONS_CH9,
 ];
 
 export const TYPES_BY_CHAPTER: Record<ChapterId, MasterType[]> = {
@@ -47,6 +55,8 @@ export const TYPES_BY_CHAPTER: Record<ChapterId, MasterType[]> = {
   ch5: TYPES_CH5,
   ch6: TYPES_CH6,
   ch7: TYPES_CH7,
+  ch8: TYPES_CH8,
+  ch9: TYPES_CH9,
 };
 
 export const QUESTIONS_BY_ID: Record<string, MCQ> = Object.fromEntries(

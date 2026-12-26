@@ -4,6 +4,7 @@ import {createInitialProgress} from './quizEngine';
 const PROGRESS_KEY = 'agribio_master_progress_v1';
 const THEME_KEY = 'agribio_theme_v1';
 const FONT_SIZE_KEY = 'agribio_font_size_v1';
+const SOUND_KEY = 'agribio_sound_v1';
 
 export type ThemeMode = 'dark' | 'light';
 export type FontSizeMode = 'normal' | 'large';
@@ -89,6 +90,24 @@ export function saveFontSize(size: FontSizeMode): void {
     } else {
       root.classList.remove('font-large');
     }
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+export function loadSoundEnabled(): boolean {
+  try {
+    const saved = localStorage.getItem(SOUND_KEY);
+    if (saved === null) return true;
+    return saved !== 'false';
+  } catch {
+    return true;
+  }
+}
+
+export function saveSoundEnabled(enabled: boolean): void {
+  try {
+    localStorage.setItem(SOUND_KEY, enabled ? 'true' : 'false');
   } catch {
     // Ignore storage errors
   }

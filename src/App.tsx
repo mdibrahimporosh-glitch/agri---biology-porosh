@@ -22,12 +22,15 @@ import {
   FontSizeMode,
   loadFontSize,
   loadProgress,
+  loadSoundEnabled,
   loadTheme,
   saveFontSize,
   saveProgress,
+  saveSoundEnabled,
   saveTheme,
   ThemeMode,
 } from './utils/storage';
+import {playSoftClick, setSoundEngineEnabled} from './utils/soundEffects';
 import {usePWAInstall} from './hooks/usePWAInstall';
 import {Header} from './components/Header';
 import {ActiveTab, ChapterNav} from './components/ChapterNav';
@@ -53,6 +56,7 @@ type FlashcardModalConfig =
 export default function App() {
   const [theme, setTheme] = useState<ThemeMode>(() => loadTheme());
   const [fontSize, setFontSize] = useState<FontSizeMode>(() => loadFontSize());
+  const [soundEnabled, setSoundEnabled] = useState<boolean>(() => loadSoundEnabled());
   const [progress, setProgress] = useState<UserProgress>(() => loadProgress());
   const [activeTab, setActiveTab] = useState<ActiveTab>('study');
   const [activeChapterId, setActiveChapterId] = useState<ChapterId>(
@@ -84,6 +88,22 @@ export default function App() {
   useEffect(() => {
     saveFontSize(fontSize);
   }, [fontSize]);
+
+  useEffect(() => {
+    saveSoundEnabled(soundEnabled);
+    setSoundEngineEnabled(soundEnabled);
+  }, [soundEnabled]);
+
+  const handleToggleSound = useCallback(() => {
+    setSoundEnabled((prev) => {
+      const next = !prev;
+      setSoundEngineEnabled(next);
+      if (next) {
+        playSoftClick();
+      }
+      return next;
+    });
+  }, []);
 
   useEffect(() => {
     saveProgress(progress);
@@ -394,11 +414,13 @@ export default function App() {
       <Header
         theme={theme}
         fontSize={fontSize}
+        soundEnabled={soundEnabled}
         isInstalled={isInstalled}
         onToggleTheme={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
         onToggleFontSize={() =>
           setFontSize((prev) => (prev === 'normal' ? 'large' : 'normal'))
         }
+        onToggleSound={handleToggleSound}
         onInstallClick={handleInstallClick}
       />
 
@@ -555,6 +577,8 @@ export default function App() {
             quizConfig.mode === 'type' ? getNextMasterType(quizConfig.typeId) : null
           }
           progress={progress}
+          soundEnabled={soundEnabled}
+          onToggleSound={handleToggleSound}
           onUpdateProgress={setProgress}
           onClose={() => setQuizConfig(null)}
           onGoToNextType={handleGoToNextType}
@@ -572,6 +596,8 @@ export default function App() {
 
       {showMiniMock && (
         <MiniMockModal
+          soundEnabled={soundEnabled}
+          onToggleSound={handleToggleSound}
           onCompleteMock={handleCompleteMock}
           onPracticeWeakType={(typeId) => {
             setShowMiniMock(false);

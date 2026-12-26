@@ -1,4 +1,4 @@
-import React, {useEffect, useMemo, useState} from 'react';
+import React, {useEffect, useMemo, useRef, useState} from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -6,8 +6,9 @@ import {
   Clock,
   Flag,
   RotateCw,
+  Volume2,
+  VolumeX,
   X,
-  XCircle,
 } from 'lucide-react';
 import {ALL_QUESTIONS, BATCH1_CHAPTERS, TYPES_BY_ID} from '../data/index';
 import {MCQ, MockTestRecord} from '../types/study';
@@ -19,17 +20,60 @@ import {
   MockEvaluation,
   toBnDigits,
 } from '../utils/quizEngine';
+import {
+  playCompletionChime,
+  playSoftClick,
+  playVictory,
+} from '../utils/soundEffects';
+import {CelebrationCanvas} from './CelebrationCanvas';
 import {RichText} from './RichText';
 
 const OPTION_LETTERS = ['ক', 'খ', 'গ', 'ঘ'];
 
+function getMockRankBadge(evaluation: MockEvaluation): {
+  badge: string;
+  subtitle: string;
+  tone: 'emerald' | 'amber' | 'neutral';
+} {
+  if (evaluation.accuracyPercent >= 80 && (evaluation.accuracyPercent >= 90 || evaluation.netScore >= 14)) {
+    return {
+      badge: '🏆 টপ মেরিট জোন!',
+      subtitle: 'অসাধারণ নির্ভুলতা! কৃষি গুচ্ছের মেরিট পজিশনের জন্য দারুণ প্রস্তুতি!',
+      tone: 'emerald',
+    };
+  }
+  if (evaluation.accuracyPercent >= 80 || evaluation.netScore >= 13) {
+    return {
+      badge: '🔥 দারুণ স্কোর!',
+      subtitle: 'চমৎকার গতি! দুর্বল টাইপগুলো ঝালিয়ে নিলেই টপ মেরিট জোনে পৌঁছে যাবে!',
+      tone: 'emerald',
+    };
+  }
+  if (evaluation.accuracyPercent >= 60) {
+    return {
+      badge: '🔥 দারুণ স্কোর!',
+      subtitle: 'ভালো ভিত্তি তৈরি হয়েছে—নেগেটিভ মার্কিং কমিয়ে আরও এগিয়ে যাও!',
+      tone: 'amber',
+    };
+  }
+  return {
+    badge: '💪 আরও একটু প্র্যাকটিস করো!',
+    subtitle: 'নিচের দুর্বল মাস্টার টাইপগুলো রিভিশন দিলেই পরের মকে স্কোর লাফিয়ে বাড়বে!',
+    tone: 'neutral',
+  };
+}
+
 interface MiniMockModalProps {
+  soundEnabled?: boolean;
+  onToggleSound?: () => void;
   onCompleteMock: (record: MockTestRecord, wrongQuestions: {q: MCQ; selected: number}[]) => void;
   onPracticeWeakType: (typeId: string) => void;
   onClose: () => void;
 }
 
 export const MiniMockModal: React.FC<MiniMockModalProps> = ({
+  soundEnabled = true,
+  onToggleSound,
   onCompleteMock,
   onPracticeWeakType,
   onClose,
@@ -45,6 +89,7 @@ export const MiniMockModal: React.FC<MiniMockModalProps> = ({
   const [secondsLeft, setSecondsLeft] = useState(MOCK_DURATION_SECONDS);
   const [submitted, setSubmitted] = useState(false);
   const [showReview, setShowReview] = useState(false);
+  const hasPlayedSubmitSoundRef = useRef(false);
 
   const chapterTitleMap = useMemo(
     () => Object.fromEntries(BATCH1_CHAPTERS.map((c) => [c.id, c.shortTitle])),
@@ -60,6 +105,16 @@ export const MiniMockModal: React.FC<MiniMockModalProps> = ({
     if (submitted) return;
     setSubmitted(true);
     const result = evaluateMockTest(questions, answers);
+
+    if (!hasPlayedSubmitSoundRef.current) {
+      hasPlayedSubmitSoundRef.current = true;
+      if (result.accuracyPercent >= 80) {
+        playVictory(result.accuracyPercent === 100);
+      } else {
+        playCompletionChime();
+      }
+    }
+
     const wrongEntries: {q: MCQ; selected: number}[] = [];
     for (const q of questions) {
       const sel = answers[q.id];
@@ -98,6 +153,7 @@ export const MiniMockModal: React.FC<MiniMockModalProps> = ({
   }, [secondsLeft, submitted]);
 
   const handleRestart = () => {
+    hasPlayedSubmitSoundRef.current = false;
     setQuestions(
       generateBalancedMockDeck(
         ALL_QUESTIONS,
@@ -113,6 +169,7 @@ export const MiniMockModal: React.FC<MiniMockModalProps> = ({
 
   const currentQuestion = questions[currentIndex];
   const answeredCount = Object.values(answers).filter((v) => v !== undefined).length;
+  const rankInfo = evaluation ? getMockRankBadge(evaluation) : null;
 
   return (
     <div
@@ -135,7 +192,7 @@ export const MiniMockModal: React.FC<MiniMockModalProps> = ({
             </p>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             {!submitted && (
               <div
                 aria-label="মক টেস্টের বাকি সময়"
@@ -149,6 +206,24 @@ export const MiniMockModal: React.FC<MiniMockModalProps> = ({
                 <span>{formatTimerBn(secondsLeft)}</span>
               </div>
             )}
+
+            {onToggleSound && (
+              <button
+                type="button"
+                onClick={onToggleSound}
+                aria-label={soundEnabled ? 'সাউন্ড বন্ধ করো' : 'সাউন্ড চালু করো'}
+                aria-pressed={soundEnabled}
+                title={soundEnabled ? 'সাউন্ড চালু আছে' : 'সাউন্ড বন্ধ আছে'}
+                className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--ink-primary)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
+              >
+                {soundEnabled ? (
+                  <Volume2 className="h-4 w-4 text-[var(--accent-emerald)]" />
+                ) : (
+                  <VolumeX className="h-4 w-4 text-[var(--ink-secondary)]" />
+                )}
+              </button>
+            )}
+
             <button
               type="button"
               onClick={onClose}
@@ -162,24 +237,47 @@ export const MiniMockModal: React.FC<MiniMockModalProps> = ({
 
         {/* Scrollable Content */}
         <div className="flex-1 overflow-y-auto px-4 py-5 sm:px-6">
-          {submitted && evaluation ? (
+          {submitted && evaluation && rankInfo ? (
             <div className="space-y-6">
-              {/* Net Score Summary */}
-              <div className="rounded-2xl border border-[var(--accent-emerald-border)] bg-[var(--accent-emerald-soft)] p-5 text-center">
-                <div className="text-sm font-semibold text-[var(--accent-emerald)]">
-                  মোট নিট নম্বর (-০.২৫ নেগেটিভ মার্কিংসহ)
-                </div>
-                <div className="mt-1 font-mono-num text-4xl font-bold text-[var(--ink-primary)]">
-                  {toBnDigits(evaluation.netScore)} / {toBnDigits(evaluation.maxScore)}
-                </div>
-                <div className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-sm text-[var(--ink-primary)]">
-                  <span>সঠিক: {toBnDigits(evaluation.correct)}</span>
-                  <span aria-hidden="true">·</span>
-                  <span>ভুল: {toBnDigits(evaluation.wrong)}</span>
-                  <span aria-hidden="true">·</span>
-                  <span>বাদ: {toBnDigits(evaluation.skipped)}</span>
-                  <span aria-hidden="true">·</span>
-                  <span>সঠিকতা: {toBnDigits(evaluation.accuracyPercent)}%</span>
+              {/* Net Score Summary + Celebration Canvas on >= 80% accuracy */}
+              <div className="relative overflow-hidden rounded-2xl border border-[var(--accent-emerald-border)] bg-[var(--accent-emerald-soft)] p-5 text-center">
+                {evaluation.accuracyPercent >= 80 && (
+                  <CelebrationCanvas isFlawless={evaluation.accuracyPercent === 100} />
+                )}
+
+                <div className="relative z-10">
+                  <div className="mb-2.5 flex justify-center">
+                    <span
+                      className={`animate-victory-badge inline-flex items-center rounded-full border px-3.5 py-1 text-xs sm:text-sm font-bold ${
+                        rankInfo.tone === 'emerald'
+                          ? 'border-[var(--accent-emerald-border)] bg-[var(--bg-card)] text-[var(--accent-emerald)]'
+                          : rankInfo.tone === 'amber'
+                          ? 'border-[var(--accent-amber-border)] bg-[var(--bg-card)] text-[var(--accent-amber)]'
+                          : 'border-[var(--border-strong)] bg-[var(--bg-card)] text-[var(--ink-primary)]'
+                      }`}
+                    >
+                      {rankInfo.badge}
+                    </span>
+                  </div>
+
+                  <div className="text-sm font-semibold text-[var(--accent-emerald)]">
+                    মোট নিট নম্বর (-০.২৫ নেগেটিভ মার্কিংসহ)
+                  </div>
+                  <div className="mt-1 font-mono-num text-4xl font-bold text-[var(--ink-primary)]">
+                    {toBnDigits(evaluation.netScore)} / {toBnDigits(evaluation.maxScore)}
+                  </div>
+                  <p className="mx-auto mt-1.5 max-w-md text-xs sm:text-sm text-[var(--ink-secondary)]">
+                    {rankInfo.subtitle}
+                  </p>
+                  <div className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-sm text-[var(--ink-primary)]">
+                    <span>সঠিক: {toBnDigits(evaluation.correct)}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>ভুল: {toBnDigits(evaluation.wrong)}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>বাদ: {toBnDigits(evaluation.skipped)}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>সঠিকতা: {toBnDigits(evaluation.accuracyPercent)}%</span>
+                  </div>
                 </div>
               </div>
 
@@ -372,12 +470,13 @@ export const MiniMockModal: React.FC<MiniMockModalProps> = ({
                     <button
                       key={idx}
                       type="button"
-                      onClick={() =>
+                      onClick={() => {
+                        playSoftClick();
                         setAnswers((prev) => ({
                           ...prev,
                           [currentQuestion.id]: prev[currentQuestion.id] === idx ? undefined : idx,
-                        }))
-                      }
+                        }));
+                      }}
                       className={`min-h-[54px] h-full w-full flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-left text-base leading-[1.65] transition-colors cursor-pointer ${
                         isSelected
                           ? 'border-[var(--accent-emerald)] bg-[var(--accent-emerald-soft)] text-[var(--ink-primary)]'

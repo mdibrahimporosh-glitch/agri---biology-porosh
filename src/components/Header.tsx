@@ -1,22 +1,26 @@
 import React from 'react';
-import {Download, Leaf, Moon, Sun} from 'lucide-react';
+import {Download, Leaf, Moon, Sun, Volume2, VolumeX} from 'lucide-react';
 import {FontSizeMode, ThemeMode} from '../utils/storage';
 
 interface HeaderProps {
   theme: ThemeMode;
   fontSize: FontSizeMode;
+  soundEnabled: boolean;
   isInstalled: boolean;
   onToggleTheme: () => void;
   onToggleFontSize: () => void;
+  onToggleSound: () => void;
   onInstallClick: () => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
   theme,
   fontSize,
+  soundEnabled,
   isInstalled,
   onToggleTheme,
   onToggleFontSize,
+  onToggleSound,
   onInstallClick,
 }) => {
   return (
@@ -38,8 +42,27 @@ export const Header: React.FC<HeaderProps> = ({
           </span>
         </div>
 
-        {/* Zone 2: Compact, thumb-friendly reading & install controls (>= 44px height) */}
+        {/* Zone 2: Compact, thumb-friendly reading, sound & install controls (>= 44px height) */}
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={onToggleSound}
+            aria-label={soundEnabled ? 'সাউন্ড ইফেক্ট বন্ধ করো' : 'সাউন্ড ইফেক্ট চালু করো'}
+            aria-pressed={soundEnabled}
+            title={soundEnabled ? 'সাউন্ড ইফেক্ট চালু আছে' : 'সাউন্ড ইফেক্ট বন্ধ আছে'}
+            className={`min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg border px-2.5 text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              soundEnabled
+                ? 'border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--ink-primary)] hover:border-[var(--border-strong)]'
+                : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)]'
+            }`}
+          >
+            {soundEnabled ? (
+              <Volume2 className="h-4 w-4 text-[var(--accent-emerald)] shrink-0" />
+            ) : (
+              <VolumeX className="h-4 w-4 text-[var(--ink-secondary)] shrink-0" />
+            )}
+          </button>
+
           <button
             type="button"
             onClick={onToggleFontSize}

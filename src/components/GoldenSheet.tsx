@@ -23,10 +23,10 @@ export const GoldenSheet: React.FC<GoldenSheetProps> = ({onStartTypeQuiz}) => {
     <section aria-label="র‍্যাপিড রিভিউ গোল্ডেন শিট" className="mx-auto max-w-7xl px-4 pt-4 pb-16 sm:px-6 lg:px-8">
       <div className="mb-5">
         <h2 className="text-xl font-bold text-[var(--ink-primary)]">
-          ব্যাচ ১ র‍্যাপিড রিভিউ গোল্ডেন শিট
+          র‍্যাপিড রিভিউ গোল্ডেন শিট
         </h2>
         <p className="mt-1 text-sm text-[var(--ink-secondary)]">
-          পরীক্ষার আগের রাতে ১৫ মিনিটে ২৫টি মাস্টার টাইপের ছন্দ, শর্টকাট ও ফাঁদ এক নজরে ঝালিয়ে
+          পরীক্ষার আগের রাতে ১৫ মিনিটে {toBnDigits(ALL_TYPES.length)}টি মাস্টার টাইপের ছন্দ, শর্টকাট ও ফাঁদ এক নজরে ঝালিয়ে
           নাও।
         </p>
       </div>
@@ -42,7 +42,7 @@ export const GoldenSheet: React.FC<GoldenSheetProps> = ({onStartTypeQuiz}) => {
               : 'border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--ink-primary)]'
           }`}
         >
-          সব ২৫টি টাইপ
+          সব {toBnDigits(ALL_TYPES.length)}টি টাইপ
         </button>
         {BATCH1_CHAPTERS.map((ch) => (
           <button

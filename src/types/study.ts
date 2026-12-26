@@ -1,4 +1,4 @@
-export type ChapterId = 'ch1' | 'ch2' | 'ch3' | 'ch4' | 'ch5';
+export type ChapterId = 'ch1' | 'ch2' | 'ch3' | 'ch4' | 'ch5' | 'ch6' | 'ch7';
 
 export type MemoryStrategy = 'rhyme' | 'logic' | 'table' | 'fact';
 

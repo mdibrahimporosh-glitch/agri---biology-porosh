@@ -393,17 +393,22 @@ export interface MockEvaluation {
 }
 
 /**
- * Selects 20 balanced MCQs across the 5 Batch 1 chapters (4 per chapter, preferring distinct Master Types).
+ * Selects 20 balanced MCQs across all active chapters (distributing any remainder evenly
+ * and preferring distinct Master Types within each chapter).
  */
 export function generateBalancedMockDeck(
   allQuestions: MCQ[],
   chapterIds: ChapterId[],
   rng: () => number = Math.random
 ): MCQ[] {
-  const perChapter = Math.floor(MOCK_QUESTION_COUNT / chapterIds.length);
+  if (chapterIds.length === 0) return [];
+  const basePerChapter = Math.floor(MOCK_QUESTION_COUNT / chapterIds.length);
+  const remainder = MOCK_QUESTION_COUNT % chapterIds.length;
+  const bonusChapters = new Set(shuffleArray(chapterIds, rng).slice(0, remainder));
   const selected: MCQ[] = [];
 
   for (const chId of chapterIds) {
+    const quota = basePerChapter + (bonusChapters.has(chId) ? 1 : 0);
     const chQuestions = allQuestions.filter((q) => q.chapterId === chId);
     // Group by typeId so we spread across distinct Master Types
     const byType = new Map<string, MCQ[]>();
@@ -417,7 +422,7 @@ export function generateBalancedMockDeck(
     const chosenForChapter: MCQ[] = [];
 
     for (const typeId of typeKeys) {
-      if (chosenForChapter.length >= perChapter) break;
+      if (chosenForChapter.length >= quota) break;
       const pool = shuffleArray(byType.get(typeId) ?? [], rng);
       if (pool[0]) {
         chosenForChapter.push(pool[0]);
@@ -425,14 +430,14 @@ export function generateBalancedMockDeck(
     }
 
     // Fallback fill if needed
-    if (chosenForChapter.length < perChapter) {
+    if (chosenForChapter.length < quota) {
       const usedIds = new Set(chosenForChapter.map((q) => q.id));
       const extras = shuffleArray(
         chQuestions.filter((q) => !usedIds.has(q.id)),
         rng
       );
       for (const ex of extras) {
-        if (chosenForChapter.length >= perChapter) break;
+        if (chosenForChapter.length >= quota) break;
         chosenForChapter.push(ex);
       }
     }
@@ -654,7 +659,9 @@ export function parseAndValidateBackup(
         p.lastChapterId === 'ch2' ||
         p.lastChapterId === 'ch3' ||
         p.lastChapterId === 'ch4' ||
-        p.lastChapterId === 'ch5'
+        p.lastChapterId === 'ch5' ||
+        p.lastChapterId === 'ch6' ||
+        p.lastChapterId === 'ch7'
           ? p.lastChapterId
           : 'ch1',
       lastTypeId:

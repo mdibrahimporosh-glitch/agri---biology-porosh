@@ -40,6 +40,7 @@ export const ChapterNav: React.FC<ChapterNavProps> = ({
 }) => {
   const overallPercent =
     totalQuestions > 0 ? Math.round((totalMastered / totalQuestions) * 100) : 0;
+  const totalAgriQuestions = chapters.reduce((sum, ch) => sum + ch.agriQuestionCount, 0);
 
   return (
     <section
@@ -50,10 +51,11 @@ export const ChapterNav: React.FC<ChapterNavProps> = ({
       <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between lg:gap-8">
         <div className="min-w-0">
           <h1 className="text-xl sm:text-2xl font-bold text-[var(--ink-primary)] [text-wrap:balance]">
-            কৃষি গুচ্ছ জীববিজ্ঞান · ব্যাচ ১
+            কৃষি গুচ্ছ জীববিজ্ঞান · ব্যাচ ১ ও ২
           </h1>
           <p className="mt-1 text-sm text-[var(--ink-secondary)]">
-            শীর্ষ ৫টি অধ্যায় · ২৫টি মাস্টার টাইপ · ৭৬টি আসল AGRI GST প্রশ্ন ও ২০০টি ইউনিক প্র্যাকটিস MCQ
+            শীর্ষ {toBnDigits(chapters.length)}টি অধ্যায় · {toBnDigits(totalTypesCount)}টি মাস্টার টাইপ ·{' '}
+            {toBnDigits(totalAgriQuestions)}টি আসল AGRI GST প্রশ্ন ও {toBnDigits(totalQuestions)}টি ইউনিক প্র্যাকটিস MCQ
           </p>
         </div>
 
@@ -71,7 +73,7 @@ export const ChapterNav: React.FC<ChapterNavProps> = ({
             aria-valuenow={overallPercent}
             aria-valuemin={0}
             aria-valuemax={100}
-            aria-label="ব্যাচ ১ সামগ্রিক মাস্টারি অগ্রগতি"
+            aria-label="সামগ্রিক মাস্টারি অগ্রগতি"
           >
             <div
               className="h-full rounded-full bg-[var(--accent-emerald)] transition-all duration-300"
@@ -171,10 +173,10 @@ export const ChapterNav: React.FC<ChapterNavProps> = ({
         </div>
       </div>
 
-      {/* Full-Width 5-Column Chapter Grid on Desktop (shown when on 'study' tab) */}
+      {/* Responsive Multi-Row Chapter Selector Grid (wraps cleanly for 7+ chapters on desktop) */}
       {activeTab === 'study' && (
-        <nav aria-label="ব্যাচ ১ অধ্যায় তালিকা">
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+        <nav aria-label="অধ্যায় তালিকা">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             {chapters.map((ch) => {
               const isSelected = ch.id === activeChapterId;
               const stats = chapterMastery[ch.id] ?? {

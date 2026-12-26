@@ -176,14 +176,14 @@ export const MiniMockModal: React.FC<MiniMockModalProps> = ({
       className="fixed inset-0 z-50 flex items-end justify-center bg-[var(--scrim)] sm:items-center sm:p-4"
       role="dialog"
       aria-modal="true"
-      aria-label="ব্যাচ ১ মিনি-মক টেস্ট"
+      aria-label="কৃষি গুচ্ছ মিনি-মক টেস্ট"
     >
       <div className="flex h-[96dvh] w-full max-w-3xl flex-col overflow-hidden rounded-t-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] sm:h-auto sm:max-h-[92vh] sm:rounded-2xl">
         {/* Top Bar */}
         <div className="shrink-0 flex items-center justify-between gap-3 border-b border-[var(--border-subtle)] px-4 py-3 sm:px-6">
           <div className="min-w-0">
             <h2 className="text-base font-bold text-[var(--ink-primary)] truncate">
-              ব্যাচ ১ মিনি-মক টেস্ট (২০ প্রশ্ন)
+              কৃষি গুচ্ছ মিনি-মক টেস্ট (২০ প্রশ্ন)
             </h2>
             <p className="text-sm text-[var(--ink-secondary)]">
               {submitted

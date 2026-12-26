@@ -27,21 +27,22 @@ import {
   undoQuizAnswer,
 } from './quizEngine';
 
-test('Batch 1 data integrity: 5 chapters, 25 types, 200 unique MCQs, 125+ flashcards', () => {
-  assert.equal(BATCH1_CHAPTERS.length, 5);
-  assert.equal(ALL_TYPES.length, 25);
-  assert.equal(ALL_QUESTIONS.length, 200);
-  assert.ok(BATCH1_FLASHCARDS.length >= 125);
-  assert.ok(getAgriUniqueFlashcards().length >= 30);
+test('Batch 1 & 2 data integrity: 7 chapters, 35 types, 280 unique MCQs, 155 flashcards', () => {
+  assert.equal(BATCH1_CHAPTERS.length, 7);
+  assert.equal(ALL_TYPES.length, 35);
+  assert.equal(ALL_QUESTIONS.length, 280);
+  assert.equal(BATCH1_FLASHCARDS.length, 155);
+  assert.ok(getAgriUniqueFlashcards().length >= 45);
 
-  // Every Master Type has 8 unique MCQs and 5 flashcards
+  // Every Master Type has 8 unique MCQs and expected flashcard/goldenLines counts
   for (const t of ALL_TYPES) {
     const qs = getQuestionsByType(t.id);
     const fcs = getFlashcardsByType(t.id);
     assert.equal(qs.length, 8, `Expected 8 MCQs for ${t.id}`);
-    assert.equal(fcs.length, 5, `Expected 5 flashcards for ${t.id}`);
+    const expectedFlashcards = t.chapterId === 'ch6' || t.chapterId === 'ch7' ? 3 : 5;
+    assert.equal(fcs.length, expectedFlashcards, `Expected ${expectedFlashcards} flashcards for ${t.id}`);
     const expectedGoldenLines =
-      t.chapterId === 'ch1' || t.chapterId === 'ch2' || t.chapterId === 'ch3' ? 4 : 3;
+      t.chapterId === 'ch4' || t.chapterId === 'ch5' ? 3 : 4;
     assert.equal(
       t.goldenLines.length,
       expectedGoldenLines,
@@ -50,6 +51,14 @@ test('Batch 1 data integrity: 5 chapters, 25 types, 200 unique MCQs, 125+ flashc
     assert.ok(t.comparisonTable.rows.length >= 3);
     assert.ok(t.twists.length >= 2);
     assert.ok(t.realQuestions.length >= 2);
+
+    // Every MCQ has 4 unique options and valid correctIndex (0-3)
+    for (const q of qs) {
+      assert.equal(q.chapterId, t.chapterId, `Mismatched chapterId on ${q.id}`);
+      assert.equal(q.options.length, 4, `Expected 4 options on ${q.id}`);
+      assert.equal(new Set(q.options.map((o) => o.trim())).size, 4, `Duplicate options on ${q.id}`);
+      assert.ok(q.correctIndex >= 0 && q.correctIndex <= 3, `Invalid correctIndex on ${q.id}`);
+    }
   }
 
   // Strict quality rule: every individual MCQ has unique explanation and memoryTrick
@@ -148,16 +157,16 @@ test('Flashcard sprint queue re-queues "আবার দেখব ↻" at back a
   assert.equal(afterKnown2.nextSession.isComplete, true);
 });
 
-test('Mini-Mock Test generates 20 balanced questions across 5 chapters and computes -0.25 negative marking', () => {
+test('Mini-Mock Test generates 20 balanced questions across all 7 chapters and computes -0.25 negative marking', () => {
   const chapterIds = BATCH1_CHAPTERS.map((c) => c.id);
   const deck = generateBalancedMockDeck(ALL_QUESTIONS, chapterIds, () => 0.42);
   assert.equal(deck.length, 20);
 
   for (const chId of chapterIds) {
-    assert.equal(
-      deck.filter((q) => q.chapterId === chId).length,
-      4,
-      `Expected 4 questions from ${chId}`
+    const count = deck.filter((q) => q.chapterId === chId).length;
+    assert.ok(
+      count >= 2 && count <= 3,
+      `Expected 2 or 3 questions from ${chId}, got ${count}`
     );
   }
 
@@ -180,16 +189,22 @@ test('Mini-Mock Test generates 20 balanced questions across 5 chapters and compu
 
 test('JSON Backup export and schema-validated import/restore preserves optional lastTypeId', () => {
   const progress = createInitialProgress();
-  progress.masteredQuestionIds.push('ch1_t1_q1', 'ch2_t3_q1');
-  progress.lastChapterId = 'ch2';
-  progress.lastTypeId = 'ch2_t3';
+  progress.masteredQuestionIds.push('ch1_t1_q1', 'ch2_t3_q1', 'ch6_q1', 'ch7_q1');
+  progress.lastChapterId = 'ch6';
+  progress.lastTypeId = 'ch6_t1';
   const json = createBackupJson(progress, {theme: 'light', fontSize: 'large'});
   const parsed = parseAndValidateBackup(json);
 
   assert.equal(parsed.ok, true);
   if (parsed.ok) {
-    assert.deepEqual(parsed.payload.progress.masteredQuestionIds, ['ch1_t1_q1', 'ch2_t3_q1']);
-    assert.equal(parsed.payload.progress.lastTypeId, 'ch2_t3');
+    assert.deepEqual(parsed.payload.progress.masteredQuestionIds, [
+      'ch1_t1_q1',
+      'ch2_t3_q1',
+      'ch6_q1',
+      'ch7_q1',
+    ]);
+    assert.equal(parsed.payload.progress.lastChapterId, 'ch6');
+    assert.equal(parsed.payload.progress.lastTypeId, 'ch6_t1');
     assert.equal(parsed.payload.preferences?.theme, 'light');
   }
 
@@ -221,7 +236,7 @@ test('Dual chapter mastery computes completed types, mastered questions, and per
     masteredSet
   );
 
-  assert.equal(result.totalTypesCount, 25);
+  assert.equal(result.totalTypesCount, 35);
   assert.equal(result.totalCompletedTypes, 2);
 
   assert.deepEqual(result.byChapter.ch1, {

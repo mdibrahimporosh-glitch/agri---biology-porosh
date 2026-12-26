@@ -398,7 +398,7 @@ export default function App() {
     if (!flashcardConfig) return null;
     if (flashcardConfig.kind === 'agri_unique') {
       return {
-        title: 'ব্যাচ ১ কৃষি-ইউনিক ফ্ল্যাশকার্ড স্প্রিন্ট',
+        title: 'কৃষি-ইউনিক ফ্ল্যাশকার্ড স্প্রিন্ট',
         cards: getAgriUniqueFlashcards(),
       };
     }
@@ -547,7 +547,7 @@ export default function App() {
       {/* Quiet Footer */}
       <footer className="border-t border-[var(--border-subtle)] py-6 text-center text-sm text-[var(--ink-secondary)]">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          AgriBio Master · ব্যাচ ১ (শীর্ষ ৫টি অধ্যায়) · ১০০% অফলাইন স্টাডি অ্যাপ
+          AgriBio Master · শীর্ষ {toBnDigits(BATCH1_CHAPTERS.length)}টি অধ্যায় ({toBnDigits(totalTypesCount)}টি মাস্টার টাইপ · {toBnDigits(ALL_QUESTIONS.length)}টি MCQ) · ১০০% অফলাইন স্টাডি অ্যাপ
         </div>
       </footer>
 
